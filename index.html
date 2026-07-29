@@ -1,22 +1,84 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Mon Budget</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="budget-container">
-      <h2>Résumé de mon budget</h2>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>💰 Budget Manager</h1>
+      <div class="period-picker">
+        <select id="select-month">
+          <option value="1">Janvier</option>
+          <option value="2">Février</option>
+          <option value="3">Mars</option>
+          <option value="4">Avril</option>
+          <option value="5">Mai</option>
+          <option value="6">Juin</option>
+          <option value="7" selected>Juillet</option>
+          <option value="8">Août</option>
+          <option value="9">Septembre</option>
+          <option value="10">Octobre</option>
+          <option value="11">Novembre</option>
+          <option value="12">Décembre</option>
+        </select>
+        <input type="number" id="input-year" value="2026" min="2020" max="2100">
+      </div>
+    </header>
 
-      <p>
-        Mon Salaire Mensuel : <strong id="salary-display">Chargement...</strong>
-      </p>
+    <!-- Cartes du Dashboard -->
+    <section class="dashboard-cards">
+      <div class="card">
+        <h3>Revenu mensuel</h3>
+        <p id="dash-salary" class="amount">0.00 €</p>
+      </div>
+      <div class="card danger">
+        <h3>Charges Fixes</h3>
+        <p id="dash-fixed" class="amount">0.00 €</p>
+      </div>
+      <div class="card warning">
+        <h3>Budget Plaisir</h3>
+        <p id="dash-plaisir" class="amount">0.00 € / 0.00 €</p>
+        <small id="dash-plaisir-remaining">Reste : 0.00 €</small>
+      </div>
+      <div class="card success">
+        <h3>Épargne auto</h3>
+        <p id="dash-epargne" class="amount">0.00 €</p>
+      </div>
+      <div class="card highlight">
+        <h3>Reste à vivre global</h3>
+        <p id="dash-remaining" class="amount">0.00 €</p>
+      </div>
+    </section>
 
-      <h3>Répartition des Catégories :</h3>
-      <ul id="categories-list"></ul>
-    </div>
+    <!-- Formulaire d'ajout -->
+    <section class="add-expense-section">
+      <h2>Ajouter une dépense / charge</h2>
+      <form id="expense-form">
+        <input type="text" id="exp-title" placeholder="Titre (ex: Loyer, Resto...)" required>
+        <input type="number" step="0.01" id="exp-amount" placeholder="Montant (€)" required>
+        
+        <label class="toggle">
+          <input type="checkbox" id="exp-is-fixed">
+          <span>Charge fixe (récurrente)</span>
+        </label>
 
-    <script src="script.js"></script>
-  </body>
+        <button type="submit">Ajouter</button>
+      </form>
+    </section>
+
+    <!-- Liste des dépenses -->
+    <section class="expenses-list-section">
+      <h2>Liste des dépenses du mois</h2>
+      <ul id="expenses-list">
+        <!-- Rempli en JS -->
+      </ul>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
 </html>
