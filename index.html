@@ -1,84 +1,134 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Budget Manager</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="container">
-    <header>
-      <h1>💰 Budget Manager</h1>
-      <div class="period-picker">
-        <select id="select-month">
-          <option value="1">Janvier</option>
-          <option value="2">Février</option>
-          <option value="3">Mars</option>
-          <option value="4">Avril</option>
-          <option value="5">Mai</option>
-          <option value="6">Juin</option>
-          <option value="7" selected>Juillet</option>
-          <option value="8">Août</option>
-          <option value="9">Septembre</option>
-          <option value="10">Octobre</option>
-          <option value="11">Novembre</option>
-          <option value="12">Décembre</option>
-        </select>
-        <input type="number" id="input-year" value="2026" min="2020" max="2100">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Budget Manager</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-logo">💰</span>
+        <h1>Budget Manager</h1>
+      </div>
+      <div class="period">
+        <label>
+          Mois
+          <select id="month-select"></select>
+        </label>
+        <label>
+          Année
+          <input id="year-input" type="number" min="2000" max="2100" />
+        </label>
+        <button id="reload-btn" class="btn btn-primary">Actualiser</button>
       </div>
     </header>
 
-    <!-- Cartes du Dashboard -->
-    <section class="dashboard-cards">
-      <div class="card">
-        <h3>Revenu mensuel</h3>
-        <p id="dash-salary" class="amount">0.00 €</p>
-      </div>
-      <div class="card danger">
-        <h3>Charges Fixes</h3>
-        <p id="dash-fixed" class="amount">0.00 €</p>
-      </div>
-      <div class="card warning">
-        <h3>Budget Plaisir</h3>
-        <p id="dash-plaisir" class="amount">0.00 € / 0.00 €</p>
-        <small id="dash-plaisir-remaining">Reste : 0.00 €</small>
-      </div>
-      <div class="card success">
-        <h3>Épargne auto</h3>
-        <p id="dash-epargne" class="amount">0.00 €</p>
-      </div>
-      <div class="card highlight">
-        <h3>Reste à vivre global</h3>
-        <p id="dash-remaining" class="amount">0.00 €</p>
-      </div>
-    </section>
+    <div class="api-bar">
+      <label>
+        URL de l'API
+        <input id="api-url" type="text" value="http://localhost:3000" />
+      </label>
+      <span id="api-status" class="status">—</span>
+    </div>
 
-    <!-- Formulaire d'ajout -->
-    <section class="add-expense-section">
-      <h2>Ajouter une dépense / charge</h2>
-      <form id="expense-form">
-        <input type="text" id="exp-title" placeholder="Titre (ex: Loyer, Resto...)" required>
-        <input type="number" step="0.01" id="exp-amount" placeholder="Montant (€)" required>
-        
-        <label class="toggle">
-          <input type="checkbox" id="exp-is-fixed">
-          <span>Charge fixe (récurrente)</span>
-        </label>
+    <div id="toast" class="toast" role="alert"></div>
 
-        <button type="submit">Ajouter</button>
-      </form>
-    </section>
+    <main class="layout">
+      <!-- Tableau de bord -->
+      <section class="card span-full">
+        <div class="card-head">
+          <h2>Tableau de bord</h2>
+          <span class="muted" id="dashboard-period"></span>
+        </div>
+        <div id="dashboard" class="dashboard-grid">
+          <p class="muted">Chargement…</p>
+        </div>
+      </section>
 
-    <!-- Liste des dépenses -->
-    <section class="expenses-list-section">
-      <h2>Liste des dépenses du mois</h2>
-      <ul id="expenses-list">
-        <!-- Rempli en JS -->
-      </ul>
-    </section>
-  </div>
+      <!-- Configuration -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Configuration du mois</h2>
+        </div>
+        <form id="config-form" class="form">
+          <label>
+            Salaire net (€)
+            <input id="config-salary" type="number" step="0.01" min="0" required />
+          </label>
+          <label>
+            Épargne (%)
+            <input id="config-epargne" type="number" step="0.01" min="0" max="100" required />
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <button type="button" id="config-load-btn" class="btn">Recharger</button>
+          </div>
+        </form>
+      </section>
 
-  <script src="script.js"></script>
-</body>
+      <!-- Ajout de dépense -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Nouvelle dépense</h2>
+        </div>
+        <form id="expense-form" class="form">
+          <label>
+            Titre
+            <input id="expense-title" type="text" placeholder="Loyer, Courses…" required />
+          </label>
+          <label>
+            Montant (€)
+            <input id="expense-amount" type="number" step="0.01" min="0" required />
+          </label>
+          <label class="checkbox">
+            <input id="expense-isfixed" type="checkbox" />
+            Charge fixe
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Ajouter</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Liste des dépenses -->
+      <section class="card span-full">
+        <div class="card-head">
+          <h2>Dépenses</h2>
+          <div class="toolbar">
+            <input id="search-input" type="text" aria-label="Rechercher une dépense" placeholder="Rechercher un titre…" />
+            <select id="filter-type" aria-label="Filtrer par type">
+              <option value="all">Toutes</option>
+              <option value="fixed">Charges fixes</option>
+              <option value="variable">Plaisirs</option>
+            </select>
+            <button id="expenses-reload-btn" class="btn">Rafraîchir</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Titre</th>
+                <th>Montant</th>
+                <th>Type</th>
+                <th>Catégorie</th>
+                <th>Période</th>
+                <th>Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="expenses-body">
+              <tr>
+                <td colspan="7" class="muted center">Chargement…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
 </html>
