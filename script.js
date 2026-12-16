@@ -38,6 +38,7 @@ const els = {
   epargneAmountField: $("epargne-amount-field"),
   epargnePreview: $("epargne-preview"),
   configBadge: $("config-badge"),
+  configDelete: $("config-delete"),
   expenseForm: $("expense-form"),
   expenseTitle: $("expense-title"),
   expenseAmount: $("expense-amount"),
@@ -193,13 +194,19 @@ async function loadConfig() {
       c.name?.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase() === "epargne"
     );
     setEpargne(epargne?.percentage ?? 0);
-    els.configBadge.textContent = "Enregistrée";
+    const date = cfg.updatedAt || cfg.createdAt;
+    const label = cfg.updatedAt && cfg.updatedAt !== cfg.createdAt ? "modifiée" : "ajoutée";
+    els.configBadge.textContent = date
+      ? `Enregistrée · ${label} le ${new Date(date).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}`
+      : "Enregistrée";
     els.configBadge.className = "badge ok";
+    els.configDelete.hidden = false;
   } catch {
     els.configSalary.value = "";
     setEpargne(20);
     els.configBadge.textContent = "À créer";
     els.configBadge.className = "badge ko";
+    els.configDelete.hidden = true;
   }
 }
 
@@ -276,6 +283,18 @@ async function saveConfig(e) {
       body: JSON.stringify({ salary, percentages: { epargne } }),
     });
     toast("Configuration enregistrée");
+    await Promise.all([loadConfig(), loadDashboard()]);
+  } catch (err) {
+    toast(`Erreur : ${err.message}`, "error");
+  }
+}
+
+async function deleteConfig() {
+  const period = new Date(getYear(), getMonth() - 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  if (!confirm(`Supprimer la configuration de ${period} ?`)) return;
+  try {
+    await api(`/config?${periodQuery()}`, { method: "DELETE" });
+    toast("Configuration supprimée");
     await Promise.all([loadConfig(), loadDashboard()]);
   } catch (err) {
     toast(`Erreur : ${err.message}`, "error");
@@ -411,6 +430,7 @@ function bindEvents() {
   });
 
   els.configForm.addEventListener("submit", saveConfig);
+  els.configDelete.addEventListener("click", deleteConfig);
   els.configEpargneRange.addEventListener("input", () => {
     els.configEpargne.value = els.configEpargneRange.value;
     syncAmountFromPercent();

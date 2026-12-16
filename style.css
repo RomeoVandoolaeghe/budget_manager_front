@@ -128,6 +128,7 @@ input:focus-visible, select:focus-visible, button:focus-visible {
 .form { display: grid; gap: 14px; }
 .form > label { display: grid; gap: 6px; font-size: 0.88rem; color: var(--muted); }
 .form-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.form-actions #config-delete { margin-right: auto; }
 .hint { margin: -6px 0 0; font-size: 0.82rem; color: var(--muted); }
 
 .range-row { display: flex; align-items: center; gap: 12px; }
