@@ -15,7 +15,8 @@ const MONTHS = [
   "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
 ];
 
-const state = { expenses: [] };
+// savedConfig : { salary, epargne } tel qu'enregistré dans l'API pour le mois, ou null
+const state = { expenses: [], savedConfig: null };
 
 // ---------- Sélecteurs ----------
 const $ = (id) => document.getElementById(id);
@@ -39,6 +40,7 @@ const els = {
   epargnePreview: $("epargne-preview"),
   configBadge: $("config-badge"),
   configDelete: $("config-delete"),
+  configSave: $("config-save"),
   expenseForm: $("expense-form"),
   expenseTitle: $("expense-title"),
   expenseAmount: $("expense-amount"),
@@ -50,6 +52,8 @@ const els = {
   filterPeriod: $("filter-period"),
   detailDialog: $("detail-dialog"),
   detailContent: $("detail-content"),
+  confirmConfigDialog: $("confirm-config-dialog"),
+  confirmConfigContent: $("confirm-config-content"),
 };
 
 // ---------- Utilitaires ----------
@@ -193,6 +197,7 @@ async function loadConfig() {
     const epargne = (cfg.categories || []).find((c) =>
       c.name?.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase() === "epargne"
     );
+    state.savedConfig = { salary: Number(cfg.salary) || 0, epargne: Number(epargne?.percentage) || 0 };
     setEpargne(epargne?.percentage ?? 0);
     const date = cfg.updatedAt || cfg.createdAt;
     const label = cfg.updatedAt && cfg.updatedAt !== cfg.createdAt ? "modifiée" : "ajoutée";
@@ -202,6 +207,7 @@ async function loadConfig() {
     els.configBadge.className = "badge ok";
     els.configDelete.hidden = false;
   } catch {
+    state.savedConfig = null;
     els.configSalary.value = "";
     setEpargne(20);
     els.configBadge.textContent = "À créer";
@@ -237,7 +243,29 @@ function percentFromAmount() {
   return base > 0 ? (amount / base) * 100 : NaN;
 }
 
+// ---------- Saisie identique à la config enregistrée ----------
+const round2 = (n) => Math.round(Number(n) * 100) / 100;
+
+function isConfigUnchanged() {
+  const saved = state.savedConfig;
+  if (!saved) return false;
+  if (round2(els.configSalary.value) !== round2(saved.salary)) return false;
+  if (epargneMode() === "percent") {
+    return round2(els.configEpargne.value) === round2(saved.epargne);
+  }
+  // En mode montant, on compare au montant correspondant au % enregistré
+  const savedAmount = round2((Math.max(epargneBase(), 0) * saved.epargne) / 100);
+  return round2(els.configEpargneAmount.value || 0) === savedAmount;
+}
+
+function updateSaveButton() {
+  const unchanged = isConfigUnchanged();
+  els.configSave.disabled = unchanged;
+  els.configSave.title = unchanged ? "Aucune modification par rapport à la configuration enregistrée" : "";
+}
+
 function updateEpargnePreview() {
+  updateSaveButton();
   const base = epargneBase();
   const charges = `Salaire ${eur(els.configSalary.value)} − charges fixes ${eur(totalChargesFixes())} = ${eur(base)} disponibles.`;
   if (base <= 0) {
@@ -264,6 +292,9 @@ function setEpargneMode(mode) {
 
 async function saveConfig(e) {
   e.preventDefault();
+  if (isConfigUnchanged()) {
+    return toast("Aucune modification : la configuration est identique à celle enregistrée", "error");
+  }
   const salary = Number(els.configSalary.value);
   let epargne;
   if (epargneMode() === "amount") {
@@ -277,6 +308,13 @@ async function saveConfig(e) {
       ? `Le montant ne peut pas dépasser ${eur(epargneBase())}`
       : "L'épargne doit être entre 0 et 100 %", "error");
   }
+  const epargneAmount = (Math.max(epargneBase(), 0) * epargne) / 100;
+  const confirmed = await confirmConfig([
+    ["Période", `${MONTHS[getMonth() - 1]} ${getYear()}`],
+    ["Salaire net", eur(salary)],
+    ["Épargne", `${Math.round(epargne * 100) / 100} % · ${eur(epargneAmount)}`],
+  ]);
+  if (!confirmed) return;
   try {
     await api(`/config?${periodQuery()}`, {
       method: "PUT",
@@ -287,6 +325,19 @@ async function saveConfig(e) {
   } catch (err) {
     toast(`Erreur : ${err.message}`, "error");
   }
+}
+
+// Ouvre la popup de confirmation ; résout true si « Confirmer », false sinon (Annuler, Échap).
+function confirmConfig(rows) {
+  const dialog = els.confirmConfigDialog;
+  els.confirmConfigContent.innerHTML = rows
+    .map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`)
+    .join("");
+  dialog.returnValue = "";
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true });
+  });
 }
 
 async function deleteConfig() {

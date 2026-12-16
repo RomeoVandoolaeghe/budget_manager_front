@@ -69,7 +69,7 @@
           <p class="hint" id="epargne-preview"></p>
           <div class="form-actions">
             <button type="button" id="config-delete" class="btn btn-danger" hidden>Supprimer</button>
-            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <button type="submit" id="config-save" class="btn btn-primary">Enregistrer</button>
           </div>
         </form>
       </section>
@@ -148,6 +148,17 @@
         <dl id="detail-content"></dl>
         <div class="form-actions">
           <button class="btn">Fermer</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="confirm-config-dialog">
+      <form method="dialog">
+        <h3>Enregistrer la configuration ?</h3>
+        <dl id="confirm-config-content"></dl>
+        <div class="form-actions">
+          <button value="cancel" class="btn">Annuler</button>
+          <button value="confirm" class="btn btn-primary">Confirmer</button>
         </div>
       </form>
     </dialog>

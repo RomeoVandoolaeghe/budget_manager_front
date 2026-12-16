@@ -164,6 +164,8 @@ input:focus-visible, select:focus-visible, button:focus-visible {
 .btn-primary:hover { background: var(--primary-hover); }
 .btn-danger { color: var(--danger); }
 .btn-danger:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn:disabled, .btn:disabled:hover { opacity: 0.5; cursor: not-allowed; background: var(--surface); }
+.btn-primary:disabled, .btn-primary:disabled:hover { background: var(--primary); }
 .btn-sm { padding: 4px 10px; font-size: 0.82rem; }
 .btn-icon { padding: 6px 12px; font-size: 1.1rem; line-height: 1; }
 .link {
