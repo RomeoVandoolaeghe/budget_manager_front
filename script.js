@@ -132,7 +132,9 @@ async function api(path, options = {}) {
 }
 
 function setStatus(ok) {
-  els.apiStatus.textContent = ok ? "API connectée" : "API injoignable";
+  const label = ok ? "API connectée" : "API injoignable";
+  // Seul le point de couleur est affiché ; le texte reste pour les lecteurs d'écran
+  els.apiStatus.setAttribute("aria-label", label);
   els.apiStatus.className = `status ${ok ? "ok" : "ko"}`;
 }
 
