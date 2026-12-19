@@ -21,7 +21,6 @@ const state = { expenses: [], savedConfig: null };
 // ---------- Sélecteurs ----------
 const $ = (id) => document.getElementById(id);
 const els = {
-  apiUrl: $("api-url"),
   apiStatus: $("api-status"),
   monthSelect: $("month-select"),
   yearInput: $("year-input"),
@@ -57,7 +56,8 @@ const els = {
 };
 
 // ---------- Utilitaires ----------
-const apiBase = () => els.apiUrl.value.trim().replace(/\/+$/, "");
+const API_URL = "https://budget-manager-api-ncoo.onrender.com";
+const apiBase = () => API_URL;
 const getYear = () => Number(els.yearInput.value);
 const getMonth = () => Number(els.monthSelect.value);
 const periodQuery = () => `year=${getYear()}&month=${getMonth()}`;
@@ -136,7 +136,7 @@ async function loadDashboard() {
   } catch (err) {
     if (err instanceof TypeError) {
       setStatus(false);
-      els.dashboard.innerHTML = emptyState("Impossible de joindre l'API. Vérifiez qu'elle tourne sur l'URL indiquée.");
+      els.dashboard.innerHTML = emptyState("Impossible de joindre l'API. Elle sort peut-être de veille : réessayez dans une minute.");
     } else {
       setStatus(true);
       // L'API renvoie une erreur 500 quand aucune config n'existe pour le mois
@@ -475,10 +475,6 @@ function bindEvents() {
   els.yearInput.addEventListener("change", refreshAll);
   els.prevMonth.addEventListener("click", () => shiftMonth(-1));
   els.nextMonth.addEventListener("click", () => shiftMonth(1));
-  els.apiUrl.addEventListener("change", () => {
-    localStorage.setItem("apiUrl", apiBase());
-    refreshAll();
-  });
 
   els.configForm.addEventListener("submit", saveConfig);
   els.configDelete.addEventListener("click", deleteConfig);
@@ -521,8 +517,6 @@ function bindEvents() {
 }
 
 // ---------- Démarrage ----------
-const savedUrl = localStorage.getItem("apiUrl");
-if (savedUrl) els.apiUrl.value = savedUrl;
 initPeriod();
 bindEvents();
 refreshAll();
