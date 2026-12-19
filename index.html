@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
@@ -14,14 +14,33 @@
       </div>
 
       <div class="period" role="group" aria-label="Période">
-        <button id="prev-month" class="btn btn-icon" aria-label="Mois précédent">‹</button>
+        <button
+          id="prev-month"
+          class="btn btn-icon"
+          aria-label="Mois précédent"
+        >
+          ‹
+        </button>
         <select id="month-select" aria-label="Mois"></select>
-        <input id="year-input" type="number" min="2000" max="2100" aria-label="Année" />
-        <button id="next-month" class="btn btn-icon" aria-label="Mois suivant">›</button>
+        <input
+          id="year-input"
+          type="number"
+          min="2000"
+          max="2100"
+          aria-label="Année"
+        />
+        <button id="next-month" class="btn btn-icon" aria-label="Mois suivant">
+          ›
+        </button>
       </div>
 
       <div class="api-bar">
-        <input id="api-url" type="text" value="http://localhost:3000" aria-label="URL de l'API" />
+        <input
+          id="api-url"
+          type="text"
+          value="https://budget-manager-api-ncoo.onrender.com"
+          aria-label="URL de l'API"
+        />
         <span id="api-status" class="status">—</span>
       </div>
     </header>
@@ -47,29 +66,74 @@
         <form id="config-form" class="form">
           <label>
             Salaire net (€)
-            <input id="config-salary" type="number" step="0.01" min="0" required />
+            <input
+              id="config-salary"
+              type="number"
+              step="0.01"
+              min="0"
+              required
+            />
           </label>
           <fieldset class="segmented">
             <legend>Épargne</legend>
-            <label><input type="radio" name="epargne-mode" value="percent" checked /><span>En pourcentage</span></label>
-            <label><input type="radio" name="epargne-mode" value="amount" /><span>En montant</span></label>
+            <label
+              ><input
+                type="radio"
+                name="epargne-mode"
+                value="percent"
+                checked
+              /><span>En pourcentage</span></label
+            >
+            <label
+              ><input type="radio" name="epargne-mode" value="amount" /><span
+                >En montant</span
+              ></label
+            >
           </fieldset>
           <label id="epargne-percent-field">
             Pourcentage du reste après charges fixes
             <div class="range-row">
-              <input id="config-epargne-range" type="range" min="0" max="100" step="1" value="20" />
-              <input id="config-epargne" type="number" min="0" max="100" step="0.01" value="20" />
+              <input
+                id="config-epargne-range"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="20"
+              />
+              <input
+                id="config-epargne"
+                type="number"
+                min="0"
+                max="100"
+                step="0.01"
+                value="20"
+              />
               <span class="unit">%</span>
             </div>
           </label>
           <label id="epargne-amount-field" hidden>
             Montant à épargner ce mois (€)
-            <input id="config-epargne-amount" type="number" min="0" step="0.01" />
+            <input
+              id="config-epargne-amount"
+              type="number"
+              min="0"
+              step="0.01"
+            />
           </label>
           <p class="hint" id="epargne-preview"></p>
           <div class="form-actions">
-            <button type="button" id="config-delete" class="btn btn-danger" hidden>Supprimer</button>
-            <button type="submit" id="config-save" class="btn btn-primary">Enregistrer</button>
+            <button
+              type="button"
+              id="config-delete"
+              class="btn btn-danger"
+              hidden
+            >
+              Supprimer
+            </button>
+            <button type="submit" id="config-save" class="btn btn-primary">
+              Enregistrer
+            </button>
           </div>
         </form>
       </section>
@@ -82,18 +146,42 @@
         <form id="expense-form" class="form">
           <label>
             Titre
-            <input id="expense-title" type="text" placeholder="Loyer, Restaurant…" required />
+            <input
+              id="expense-title"
+              type="text"
+              placeholder="Loyer, Restaurant…"
+              required
+            />
           </label>
           <label>
             Montant (€)
-            <input id="expense-amount" type="number" step="0.01" min="0.01" required />
+            <input
+              id="expense-amount"
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+            />
           </label>
           <fieldset class="segmented">
             <legend>Type</legend>
-            <label><input type="radio" name="expense-type" value="VARIABLE" checked /><span>Plaisir</span></label>
-            <label><input type="radio" name="expense-type" value="FIXED" /><span>Charge fixe</span></label>
+            <label
+              ><input
+                type="radio"
+                name="expense-type"
+                value="VARIABLE"
+                checked
+              /><span>Plaisir</span></label
+            >
+            <label
+              ><input type="radio" name="expense-type" value="FIXED" /><span
+                >Charge fixe</span
+              ></label
+            >
           </fieldset>
-          <p class="hint" id="type-hint">Comptée uniquement pour le mois sélectionné.</p>
+          <p class="hint" id="type-hint">
+            Comptée uniquement pour le mois sélectionné.
+          </p>
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Ajouter</button>
           </div>
@@ -105,7 +193,12 @@
         <div class="card-head">
           <h2>Dépenses</h2>
           <div class="toolbar">
-            <input id="search-input" type="search" placeholder="Rechercher…" aria-label="Rechercher une dépense" />
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Rechercher…"
+              aria-label="Rechercher une dépense"
+            />
             <select id="filter-type" aria-label="Filtrer par type">
               <option value="all">Tous types</option>
               <option value="FIXED">Charges fixes</option>
